@@ -199,6 +199,7 @@ impl<'c> Translation<'c> {
 
     fn convert_assignment_operator_aux(
         &self,
+        ctx: ExprContext,
         bin_op_kind: BinOp,
         bin_op: c_ast::BinOp,
         read: Box<Expr>,
@@ -259,6 +260,8 @@ impl<'c> Translation<'c> {
                     let resolved_lhs_kind = &self.ast_context.resolve_type(lhs_type_id.ctype).kind;
 
                     self.f128_cast_to(val, resolved_lhs_kind)?
+                } else if self.ast_context.resolve_type(lhs_type_id.ctype).kind == CTypeKind::Bool {
+                    self.convert_cast(ctx, compute_res_type_id, lhs_type_id, val, None, None, None)?
                 } else {
                     val.map(|val| mk().cast_expr(val, result_type))
                 }
@@ -556,6 +559,7 @@ impl<'c> Translation<'c> {
                                     _ => panic!("Cannot convert non-assignment operator"),
                                 };
                                 self.convert_assignment_operator_aux(
+                                    ctx,
                                     bin_op_kind,
                                     bin_op,
                                     read.clone(),

@@ -54,7 +54,7 @@ impl<'c> Translation<'c> {
                 // `argv` and `argc`
 
                 stmts.push(mk().local_stmt(Box::new(mk().local(
-                    mk().mutbl().ident_pat("args"),
+                    mk().mutbl().ident_pat("command_line_args"),
                     Some(mk().path_ty(vec![mk().path_segment_with_args(
                         "Vec",
                         mk().angle_bracketed_args(vec![
@@ -67,7 +67,7 @@ impl<'c> Translation<'c> {
                     mk().ident_pat("arg"),
                     mk().call_expr(args_fn, vec![]),
                     mk().block(vec![mk().semi_stmt(mk().method_call_expr(
-                        mk().path_expr(vec!["args"]),
+                        mk().path_expr(vec!["command_line_args"]),
                         "push",
                         vec![mk().method_call_expr(
                             mk().method_call_expr(
@@ -86,7 +86,7 @@ impl<'c> Translation<'c> {
                     None::<Ident>,
                 )));
                 stmts.push(mk().semi_stmt(mk().method_call_expr(
-                    mk().path_expr(vec!["args"]),
+                    mk().path_expr(vec!["command_line_args"]),
                     "push",
                     vec![
                         mk().call_expr(mk().abs_path_expr(vec!["core", "ptr", "null_mut"]), vec![]),
@@ -106,7 +106,7 @@ impl<'c> Translation<'c> {
                     )),
                 }?;
 
-                let args = mk().ident_expr("args");
+                let args = mk().ident_expr("command_line_args");
                 let argc = mk().binary_expr(
                     BinOp::Sub(Default::default()),
                     mk().method_call_expr(args.clone(), "len", no_args.clone()),
